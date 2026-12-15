@@ -168,6 +168,9 @@ deployment type, validate application behavior before the retirement date.
 
 ## Quick start
 
+On Windows on Arm, follow the [Windows ARM64 setup](#windows-arm64-setup) instead
+of the dependency installation in step 5.
+
 ```bash
 # 0. Clone
 git clone https://github.com/microsoft/Foundry-Models-Accelerator.git
@@ -209,6 +212,49 @@ open docs/08-execution-rollout.md
 
 Wrapper scripts under [`scripts/`](./scripts) chain these steps so you can run
 them individually or as a pipeline.
+
+### Windows ARM64 setup
+
+On Windows 11 on Arm, use **x64 Python 3.12** under Windows' x64 emulation if
+installation fails with native ARM64 Python. When pip can't find a compatible
+pandas wheel, it can fall back to a source build that fails with
+`ERROR: Unknown compiler(s)`.
+
+Check your current Python interpreter in PowerShell:
+
+```powershell
+python -c "import sysconfig; print(sysconfig.get_platform())"
+```
+
+`win-arm64` means native ARM64; `win-amd64` means x64, even on Arm hardware.
+A virtual environment inherits the architecture of the interpreter that
+creates it. Neither the environment's name nor the legacy `py -3.12-64`
+selector confirms that it uses x64.
+
+Install the [Python Install Manager](https://www.python.org/downloads/latest/pymanager/),
+then open a new PowerShell terminal at the repository root. Install and verify
+the x64 runtime explicitly:
+
+```powershell
+pymanager install 3.12-64
+pymanager exec -V:3.12-64 -c "import sysconfig; print(sysconfig.get_platform())"
+```
+
+Continue only if the last command prints `win-amd64`. Create a fresh environment
+rather than reusing one created with ARM64 Python:
+
+```powershell
+pymanager exec -V:3.12-64 -m venv .venv-amd64
+.\.venv-amd64\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-amd64\Scripts\python.exe -m pip install --only-binary=pandas -r requirements.txt
+```
+
+`--only-binary=pandas` requires a pandas wheel instead of building from source.
+After the install succeeds, run `.\.venv-amd64\Scripts\python.exe -m pip check`.
+It should print `No broken requirements found.`
+Use `.\.venv-amd64\Scripts\python.exe` for the quick start's Python commands. In
+VS Code, run **Python: Select Interpreter** and choose
+`.venv-amd64\Scripts\python.exe`.
 
 ## Repository layout
 
