@@ -247,11 +247,11 @@ rather than reusing one created with ARM64 Python:
 pymanager exec -V:3.12-64 -m venv .venv-amd64
 .\.venv-amd64\Scripts\python.exe -m pip install --upgrade pip
 .\.venv-amd64\Scripts\python.exe -m pip install --only-binary=pandas -r requirements.txt
-.\.venv-amd64\Scripts\python.exe -m pip check
 ```
 
 `--only-binary=pandas` requires a pandas wheel instead of building from source.
-After installation, `pip check` should print `No broken requirements found.`
+After the install succeeds, run `.\.venv-amd64\Scripts\python.exe -m pip check`.
+It should print `No broken requirements found.`
 Use `.\.venv-amd64\Scripts\python.exe` for the quick start's Python commands. In
 VS Code, run **Python: Select Interpreter** and choose
 `.venv-amd64\Scripts\python.exe`.
